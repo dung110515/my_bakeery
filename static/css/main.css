@@ -1,0 +1,590 @@
+@import url("https://fonts.googleapis.com/css2?family=Fenix&family=Poppins:wght@100;200;300;400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fenix&family=Poppins:wght@100;200;300;400;500&family=Pushster&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap");
+
+/* 
+font-family: 'Fenix', serif;
+font-family: 'Poppins', sans-serif; 
+font-family: 'Pushster', cursive;
+*/
+:root {
+  --main-color: #b8d94f; 
+  --dark-green: #2d6a4f;
+}
+* {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+h1, h2, h3, .navbar-brand, .brand {
+  font-family: 'Comfortaa', cursive !important;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--main-color) !important;
+  border-radius: 8px;
+}
+
+/* Hover effect untuk thumb */
+::-webkit-scrollbar-thumb:hover {
+  background: silver; /* Warna latar belakang thumb saat dihover */
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: #fffdf6;
+  color: #2f3a2f;
+}
+.info {
+  background: #000;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  font-size: 14px;
+  border-bottom: 1px solid #333;
+}
+.alert {
+    border: none !important;
+    border-radius: 8px !important;
+    color: #fff !important; /* Chữ trắng cho nổi bật */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    font-weight: 500;
+}
+.alert-success {
+    background-color: var(--dark-green) !important; /* #c7a17a */
+}
+
+/* Thông báo lỗi - Màu đỏ sẫm để dễ phân biệt nhưng vẫn hài hòa */
+.alert-error, .alert-danger {
+    background-color: #a94442 !important;
+}
+.alert .btn-close {
+    color: #fff !important; 
+      opacity: 1; }
+
+/* Hiệu ứng khi thông báo đang biến mất */
+.alert-fade-out {
+    opacity: 0;
+    transform: translateY(-20px);
+}
+
+.btn-custom {
+  background-color: var(--main-color);
+  color: #edf2f7;
+  border-radius: 9999px;
+  margin-top: 0.75rem;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.btn-custom:hover {
+  color: #edf2f7;
+  background-color: #4CAF50 !important;
+}
+
+.btn-custom:active {
+  color: #edf2f7;
+  background-color: #4CAF50 !important;
+  border-color: transparent !important;
+}
+
+.info .info-left {
+  display: flex;
+}
+.info-left section:first-child {
+  margin-right: 20px;
+}
+.info-right {
+  display: flex;
+  align-items: center;
+}
+.info-right .social {
+  margin-right: 20px;
+}
+.info-right .social a {
+  margin: 0px 5px;
+  color: #fff;
+  text-decoration: none;
+  text-transform: capitalize;
+  transition: 0.4s ease-in-out;
+}
+.info-right .social a:hover {
+  color: var(--main-color);
+}
+.info-right .info-link a {
+  display: inline-block;
+  color: #fff;
+  text-transform: capitalize;
+  background: var(--main-color);
+  border: 1px solid var(--main-color);
+  transition: 0.4s ease-in-out;
+  padding: 7px 12px;
+  border-radius: 5px;
+}
+
+.info-link a:hover {
+  border-color: #333;
+  background: transparent;
+  text-decoration: none;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  z-index: 111;
+  padding: 8px 0;
+}
+
+header .header-content {
+  width: 90%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 auto;
+}
+
+.header-content h3 {
+  font-family: "Comfortaa", cursive !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  color: #b8d94f !important;
+  cursor: pointer;
+  margin-top: 7.5px;
+  margin-bottom: 7.5px;
+}
+
+.header-content h3 a {
+  color: var(--main-color) !important;
+  text-transform: uppercase;
+}
+
+header .logo img {
+  width: 75px;
+}
+header nav {
+  display: flex;
+  align-items: center;
+}
+header nav a {
+  text-decoration: none;
+  text-transform: capitalize;
+  font-size: 15px;
+  color: #edf2f7;
+  transition: 0.4s ease-in-out;
+  margin-left: 2.5rem;
+  position: relative;
+}
+/* header nav a::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -8px;
+  background: var(--main-color);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: scale(0);
+  transition: 0.4s ease-in-out;
+} */
+
+header nav a:hover::before {
+  transform: scale(1);
+}
+header nav a:hover {
+  color: var(--main-color);
+  text-decoration: none;
+}
+
+header nav a.active {
+  color: var(--main-color);
+}
+
+.search-header {
+  position: relative;
+}
+
+.search-header input {
+  width: 100%;
+  padding: 0.75rem 3rem 0.75rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.search-header input:focus {
+  outline: none;
+  border-color: #c7a17a;
+}
+
+.search-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  padding: 0 1.25rem;
+  background: #4CAF50;
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 0 4px 4px 0;
+}
+
+.shop-links li.active {
+  color: var(--main-color);
+}
+
+.bars {
+  display: none;
+}
+.bars img {
+  width: 1rem;
+}
+
+/* Back Button Styling */
+.back-button-container {
+  padding: 1rem 0;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 8px 16px;
+  background-color: transparent;
+  border: 1px solid var(--dark-green);
+  color: var(--dark-green);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.back-button:hover {
+  background-color: var(--dark-green);
+  color: #fff;
+}
+
+.back-button i {
+  font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+  .back-button-container {
+    width: 90%;
+  }
+
+  .back-button {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .back-button-container {
+    padding: 0.75rem 0;
+  }
+
+  .back-button {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 768px) {
+  .info {
+    display: none;
+  }
+  .bars {
+    display: block;
+  }
+  .navigation .brand {
+    display: block !important;
+    font-family: 'Comfortaa', sans-serif !important;
+  }
+
+  header .navigation {
+    position: absolute;
+    top: 0px;
+    left: -100%;
+    display: flex;
+    padding-top: 1rem;
+    padding-left: 1.5rem;
+    justify-content: start;
+    align-items: start;
+    transition: 0.4s ease-in-out;
+    flex-direction: column;
+    height: 100vh;
+    width: 65%;
+    background: #000;
+  }
+
+  header .navigation li {
+    margin: 10px 0px;
+    top: 0;
+  }
+
+  header nav a {
+    margin-left: 0px;
+  }
+
+  .home-content h1 {
+    font-size: 3rem;
+  }
+
+  header .header-content {
+    width: 95%;
+  }
+
+  .header-content h3 {
+    font-size: 1.2rem;
+  }
+
+  .search-header {
+    display: none;
+  }
+
+  .user-dropdown-container {
+    margin-right: auto;
+  }
+
+  .search-btn {
+    display: inline-block;
+    background: transparent;
+    border: none;
+    color: #edf2f7;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-right: 1rem;
+    padding: 0;
+  }
+
+  .search-btn:hover {
+    color: var(--main-color);
+  }
+}
+
+@media (max-width: 576px) {
+  .header-content h3 {
+    font-size: 1rem;
+  }
+
+  header .logo img {
+    width: 50px;
+  }
+
+  .bars img {
+    width: 1.25rem;
+  }
+
+  header {
+    padding: 6px 0;
+  }
+
+  header .header-content {
+    width: 90%;
+  }
+
+  .home-content h1 {
+    font-size: 1.75rem;
+  }
+
+  .home-content p {
+    font-size: 12px;
+  }
+
+  .home-content .home-links {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .home-links a {
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    width: 100%;
+    text-align: center;
+  }
+
+  .home-links .first {
+    margin-right: 0;
+  }
+
+  header .navigation {
+    width: 80%;
+  }
+
+  .user-dropdown-container {
+    margin-right: 0.5rem;
+  }
+
+  .search-btn {
+    margin-right: 0.5rem;
+  }
+
+  .cart-wrapper {
+    margin-right: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-content h3 {
+    margin: 0;
+  }
+
+  .header-content h3 i {
+    font-size: 0.9rem;
+  }
+
+  header {
+    padding: 4px 0;
+  }
+
+  header .navigation {
+    width: 100%;
+  }
+
+  .header-content h3 a {
+    font-size: 0.9rem;
+  }
+
+  .search-btn {
+    font-size: 1rem;
+  }
+}
+/* ---cart--- */
+/* Tạo mốc định vị ôm sát khít chiếc xe đẩy */
+.cart-wrapper {
+    position: relative;
+    display: inline-block; 
+}
+
+/* Căn chỉnh số đếm bám vào góc phải của xe đẩy */
+.cart-count {
+    position: absolute;
+    top: -8px;       
+    right: -10px;     
+    background-color: #dc2626;
+    color: #fff;
+    width: 15px;      
+    height: 15px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    z-index: 10;
+}
+/* Container chứa cả tên và menu */
+.user-dropdown-container {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+  padding-top: 8px;
+  padding-bottom: 6px;
+  padding: 15px;
+}
+
+.user-dropdown-container .username{
+    color: white; 
+}
+
+/* Kiểu dáng cho menu thả xuống */
+.dropdown-menu {
+  display: none;
+    position: absolute;
+  top: 100%;
+    right: 0;
+    background-color: white;
+    min-width: 180px;
+  box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+  border-radius: 2px;
+    z-index: 100;
+}
+
+/* HIỂN THỊ MENU KHI DI CHUỘT VÀO CONTAINER */
+.user-dropdown-container:hover .dropdown-menu {
+  display: block;
+}
+
+/* CSS cho các đường link bên trong menu */
+.dropdown-menu a {
+    color: #333;
+  padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    font-family: sans-serif;
+    font-size: 14px;
+}
+
+/* Đổi màu nền và chữ khi hover vào từng link */
+.dropdown-menu a:hover {
+    background-color: #f0faf4;
+    color: var(--dark-green);
+}
+
+/* Mobile: hiển thị user menu dạng list */
+@media (max-width: 768px) {
+  .user-dropdown-container {
+    padding: 0;
+    display: block;
+    width: 100%;
+  }
+
+  .user-trigger {
+    padding: 15px 1.5rem;
+  }
+
+  .dropdown-menu a {
+    padding: 15px 1.5rem;
+  }
+
+  .dropdown-menu {
+    position: static;
+    display: block;
+    background: transparent;
+    box-shadow: none;
+    min-width: auto;
+    border-radius: 0;
+    border: none;
+  }
+
+  .dropdown-menu a {
+    color: #edf2f7;
+    border-bottom: none;
+  }
+
+  .dropdown-menu a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--main-color);
+  }
+}
+
+/* TẠO HÌNH TAM GIÁC (MŨI TÊN) CHỈ LÊN TRÊN MENU */
+.dropdown-menu::before {
+    content: "";
+    position: absolute;
+  top: -16px;
+    right: 20px;
+    border-width: 8px;
+    border-style: solid;
+    border-color: transparent transparent white transparent;
+}

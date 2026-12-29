@@ -1,0 +1,733 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Fresh Garden{% endblock %}
+
+{% block styles %}
+<style>
+    .product-detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 4rem;
+    }
+
+    .product-image-large {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+    .product-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .product-title {
+        font-size: 2.5rem;
+        color: #fb923c;
+        margin-bottom: 1rem;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .stars {
+        font-size: 1.5rem;
+    }
+
+    .product-price {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #fb923c;
+        margin: 2rem 0;
+    }
+
+    .product-description {
+        color: #d1d5db;
+        margin-bottom: 2rem;
+        line-height: 1.8;
+    }
+
+    .product-specs {
+        background-color: #1f2937;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+
+    .spec-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #374151;
+    }
+
+    .spec-item:last-child {
+        border-bottom: none;
+    }
+
+    .spec-label {
+        color: #9ca3af;
+    }
+
+    .spec-value {
+        color: #fb923c;
+        font-weight: 600;
+    }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #374151;
+        background-color: #1f2937;
+        color: #fb923c;
+        cursor: pointer;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .quantity-btn:hover {
+        background-color: #374151;
+    }
+
+    .quantity-input {
+        width: 80px;
+        text-align: center;
+        padding: 10px;
+        background-color: #1f2937;
+        border: 1px solid #374151;
+        color: #fff;
+        border-radius: 6px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .btn-large {
+        flex: 1;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-buy {
+        background-color: #fb923c;
+        color: #fff;
+    }
+
+    .btn-buy:hover {
+        background-color: #ea580c;
+    }
+
+    .related-products {
+        margin-top: 4rem;
+        padding-top: 3rem;
+        border-top: 1px solid #374151;
+    }
+
+    .review-count-link {
+        color: #c57729;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+
+    .review-count-link:hover {
+        color: #a56624;
+    }
+
+    .reviews-section {
+        margin-top: 4rem;
+        padding-top: 2rem;
+        border-top: 1px solid #d6ccb7;
+    }
+
+    .reviews-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .review-card {
+        border: 1px solid #d8ceb7;
+        background: #fffdf7;
+        border-radius: 10px;
+        padding: 1rem;
+        box-shadow: 0 6px 18px rgba(140, 111, 72, 0.08);
+    }
+
+    .review-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .review-user {
+        color: #c57729;
+        font-weight: 600;
+    }
+
+    .review-meta {
+        color: #6f7b6a;
+        font-size: 0.9rem;
+    }
+
+    .review-comment {
+        color: #2f3a2f;
+        line-height: 1.7;
+    }
+
+    .review-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .reply-review-btn {
+        border: none;
+        background: #d1b868;
+        color: #2f3a2f;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .reply-review-btn:hover {
+        background: #c2a856;
+    }
+
+    .review-admin-reply {
+        margin-top: 0.75rem;
+        padding: 0.75rem;
+        border-left: 3px solid #c57729;
+        background: #f5efdf;
+        border-radius: 6px;
+        color: #2f3a2f;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        color: #4f7f65;
+        margin-bottom: 2rem;
+    }
+
+    .reply-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(40, 33, 21, 0.5);
+        z-index: 1200;
+        padding: 2rem 1rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .reply-modal-card {
+        background: #f6f3ea;
+        border: 1px solid #d6ccb7;
+        border-radius: 10px;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 2rem;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 40px rgba(70, 56, 37, 0.18);
+    }
+
+    .reply-modal-title {
+        margin-top: 0;
+        color: #2f3a2f;
+    }
+
+    .reply-modal-info {
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #d6ccb7;
+        color: #3f4b3f;
+    }
+
+    .reply-modal-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #2f3a2f;
+        font-weight: 600;
+    }
+
+    .reply-modal-textarea {
+        width: 100%;
+        padding: 10px;
+        background: #fff;
+        border: 1px solid #cfc4ab;
+        border-radius: 6px;
+        color: #2f3a2f;
+        box-sizing: border-box;
+    }
+
+    .reply-current-box {
+        display: none;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: #ece4d0;
+        border: 1px solid #d6ccb7;
+        border-radius: 6px;
+        color: #4b5563;
+    }
+
+    .reply-current-text {
+        margin: 0;
+        color: #2f3a2f;
+        font-style: italic;
+    }
+
+    .reply-current-time {
+        margin: 0.5rem 0 0 0;
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+
+    .reply-modal-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .reply-close-btn {
+        flex: 1;
+        background: #7a8579;
+        color: #fff;
+    }
+
+    .reply-close-btn:hover {
+        background: #647063;
+    }
+
+    .related-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 2rem;
+    }
+
+    .related-card {
+        background-color: #1f2937;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #374151;
+    }
+
+    .related-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(251, 146, 60, 0.15);
+    }
+
+    .related-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .related-info {
+        padding: 1rem;
+    }
+
+    .related-name {
+        color: #fb923c;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .related-price {
+        color: #fb923c;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .product-detail-container {
+            grid-template-columns: 1fr;
+        }
+
+        .product-title {
+            font-size: 1.75rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="back-button-container">
+    <button class="back-button" onclick="window.history.back()">
+        <i class="fa-solid fa-arrow-left"></i> Quay Lại
+    </button>
+</div>
+
+<!-- Breadcrumb -->
+<div style="margin-bottom: 2rem; color: #9ca3af;">
+    <a href="/" style="color: #fb923c; text-decoration: none;">Trang Chủ</a>
+    <span> / </span>
+    <a href="{{ url_for('products.index') }}" style="color: #fb923c; text-decoration: none;">Sản Phẩm</a>
+    <span> / {{ product.name }}</span>
+</div>
+
+<!-- Product Detail -->
+<div class="product-detail-container">
+    <div>
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image-large" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/logo/logo.svg') }}';">
+    </div>
+    <div class="product-info">
+        <h1 class="product-title">{{ product.name }}</h1>
+        
+        <div class="product-rating">
+            <span class="stars">⭐ {{ product.rating or 0 }} / 5.0</span>
+            <a href="#product-reviews" class="review-count-link">({{ product.reviewCount or 0 }} đánh giá)</a>
+        </div>
+
+        <div class="product-price">₫{{ "{:,}".format(product.price) }}</div>
+
+        <p class="product-description">
+            {{ product.description }}
+        </p>
+
+        <div class="product-specs">
+            <div class="spec-item">
+                <span class="spec-label">Danh Mục</span>
+                <span class="spec-value">{{ product.category }}</span>
+            </div>
+            <div class="spec-item">
+                <span class="spec-label">Tình Trạng</span>
+                <span class="spec-value">{% if product.in_stock and product.in_stock > 0 %}Còn Hàng{% else %}Hết Hàng{% endif %}</span>
+            </div>
+            <div class="spec-item">
+                <span class="spec-label">Số lượng còn</span>
+                <span class="spec-value">{{ product.in_stock or 0 }} sản phẩm</span>
+            </div>
+            <div class="spec-item">
+                <span class="spec-label">Giao Hàng</span>
+                <span class="spec-value">Miễn Phí (Từ 50k)</span>
+            </div>
+        </div>
+
+        <div class="quantity-selector">
+            <button class="quantity-btn" onclick="decreaseQuantity()">−</button>
+            <input type="number" id="quantity" class="quantity-input" value="1" min="1" max="10">
+            <button class="quantity-btn" onclick="increaseQuantity()">+</button>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-large btn-buy" data-product-id="{{ product.id }}" id="btn-add-to-cart" type="button">
+                🛒 Thêm Vào Giỏ
+            </button>
+        </div>
+
+        <div style="background-color: #1f2937; padding: 1.5rem; border-radius: 8px;">
+            <h3 style="color: #fb923c; margin-bottom: 1rem;">📦 Thông Tin Giao Hàng</h3>
+            <ul style="list-style: none; color: #d1d5db;">
+                <li style="margin-bottom: 0.5rem;">✓ Giao hàng nhanh trong vòng 24h</li>
+                <li style="margin-bottom: 0.5rem;">✓ Đóng gói an toàn, tươi mới</li>
+                <li style="margin-bottom: 0.5rem;">✓ Hỗ trợ khách hàng 24/7</li>
+                <li>✓ Chính sách hoàn tiền 100%</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div id="product-reviews" class="reviews-section">
+    <h2 class="section-title">Đánh Giá Khách Hàng ({{ product.reviewCount or 0 }})</h2>
+    {% if product_reviews %}
+        <div class="reviews-list">
+            {% for review in product_reviews %}
+            <article class="review-card">
+                <div class="review-head">
+                    <div class="review-user">{{ review.username }}</div>
+                    <div class="review-meta">{{ review.created_at }}</div>
+                </div>
+                <div class="review-meta">{{ '⭐' * (review.rating or 0) }} ({{ review.rating }}/5)</div>
+                <p class="review-comment">{{ review.comment if review.comment else 'Khách hàng không để lại nội dung.' }}</p>
+                {% if current_user.is_authenticated and current_user.is_admin() %}
+                <div class="review-actions">
+                    <button type="button" class="reply-review-btn" onclick="openProductReplyModal({{ review.id }})">Phản hồi</button>
+                </div>
+                {% endif %}
+                {% if review.admin_reply %}
+                <div class="review-admin-reply">
+                    <strong>Phản hồi từ shop:</strong> {{ review.admin_reply }}
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="product-description">Sản phẩm này chưa có đánh giá nào.</p>
+    {% endif %}
+</div>
+
+{% if current_user.is_authenticated and current_user.is_admin() %}
+<div id="productReplyModal" class="reply-modal-overlay">
+    <div class="reply-modal-card">
+        <h3 class="reply-modal-title">Phản Hồi Đánh Giá</h3>
+        <div class="reply-modal-info">
+            <p style="margin: 0.5rem 0;"><strong>Khách hàng:</strong> <span id="productReplyUsername"></span></p>
+            <p style="margin: 0.5rem 0;"><strong>Sản phẩm:</strong> <span id="productReplyProductName"></span></p>
+            <p style="margin: 0.5rem 0;"><strong>Nhận xét:</strong> <span id="productReplyComment"></span></p>
+        </div>
+
+        <form id="productReplyForm" onsubmit="submitProductReply(event)">
+            <label for="productReplyText" class="reply-modal-label">Nội dung phản hồi:</label>
+            <textarea id="productReplyText" name="reply" rows="5" class="reply-modal-textarea" required></textarea>
+
+            <div id="productReplyCurrentBox" class="reply-current-box">
+                <p style="margin:0 0 0.5rem 0;"><strong>Phản hồi hiện tại:</strong></p>
+                <p id="productReplyCurrentText" class="reply-current-text"></p>
+                <p id="productReplyCurrentTime" class="reply-current-time"></p>
+            </div>
+
+            <div class="reply-modal-actions">
+                <button type="submit" class="reply-review-btn" style="flex:1;">Gửi phản hồi</button>
+                <button type="button" class="reply-review-btn reply-close-btn" onclick="closeProductReplyModal()">Đóng</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Related Products -->
+{% if related_products %}
+<div class="related-products">
+    <h2 class="section-title">Sản Phẩm Liên Quan</h2>
+    <div class="related-grid">
+        {% for related in related_products %}
+        <div class="related-card" style="cursor: pointer;" data-product-url="/product/{{ related.id }}">
+            <img src="{{ related.image_url }}" alt="{{ related.name }}" class="related-image">
+            <div class="related-info">
+                <div class="related-name">{{ related.name }}</div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: #fbbf24;">⭐ {{ related.rating or 0 }}</span>
+                </div>
+                <div class="related-price">₫{{ "{:,}".format(related.price) }}</div>
+                <button class="btn-add btn-add-quick" data-product-id="{{ related.id }}" style="width: 100%; border: none; padding: 8px; background-color: #fb923c; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                    🛒 Thêm
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentProductReviewId = null;
+
+    // Event bindings
+    document.addEventListener('DOMContentLoaded', function() {
+        // Main product add to cart
+        const btnAddCart = document.getElementById('btn-add-to-cart');
+        if (btnAddCart) {
+            btnAddCart.addEventListener('click', function() {
+                const productId = this.getAttribute('data-product-id');
+                addToCart(parseInt(productId));
+            });
+        }
+        
+        // Related products: click card to navigate
+        const relatedCards = document.querySelectorAll('.related-card');
+        relatedCards.forEach(card => {
+            const link = card.getAttribute('data-product-url');
+            card.addEventListener('click', function(e) {
+                if (!e.target.closest('.btn-add-quick')) {
+                    window.location.href = link;
+                }
+            });
+        });
+        
+        // Related products: quick add button
+        const btnAddQuick = document.querySelectorAll('.btn-add-quick');
+        btnAddQuick.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const productId = this.getAttribute('data-product-id');
+                addToCart(parseInt(productId), 1);
+            });
+        });
+
+        const productReplyModal = document.getElementById('productReplyModal');
+        if (productReplyModal) {
+            productReplyModal.addEventListener('click', function(event) {
+                if (event.target === productReplyModal) {
+                    closeProductReplyModal();
+                }
+            });
+        }
+    });
+
+    function openProductReplyModal(reviewId) {
+        currentProductReviewId = reviewId;
+
+        fetch(`{{ url_for('admin.review_reply_form', review_id=0) }}`.replace('0', reviewId))
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                document.getElementById('productReplyUsername').textContent = data.username || '';
+                document.getElementById('productReplyProductName').textContent = data.product_name || '';
+                document.getElementById('productReplyComment').textContent = data.comment || '(Không có bình luận)';
+
+                const replyInput = document.getElementById('productReplyText');
+                replyInput.value = data.admin_reply || '';
+
+                const currentBox = document.getElementById('productReplyCurrentBox');
+                if (data.admin_reply) {
+                    currentBox.style.display = 'block';
+                    document.getElementById('productReplyCurrentText').textContent = data.admin_reply;
+                    document.getElementById('productReplyCurrentTime').textContent = 'Cập nhật lần cuối: ' + (data.admin_reply_at ? data.admin_reply_at.slice(0, 10) : '');
+                } else {
+                    currentBox.style.display = 'none';
+                    document.getElementById('productReplyCurrentText').textContent = '';
+                    document.getElementById('productReplyCurrentTime').textContent = '';
+                }
+
+                document.getElementById('productReplyModal').style.display = 'flex';
+            })
+            .catch(err => {
+                alert('Lỗi khi tải thông tin đánh giá: ' + err);
+            });
+    }
+
+    function closeProductReplyModal() {
+        const modal = document.getElementById('productReplyModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        currentProductReviewId = null;
+    }
+
+    function submitProductReply(event) {
+        event.preventDefault();
+
+        const replyText = (document.getElementById('productReplyText').value || '').trim();
+        if (!replyText) {
+            alert('Vui lòng nhập nội dung phản hồi');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('reply', replyText);
+
+        fetch(`{{ url_for('admin.review_reply_submit', review_id=0) }}`.replace('0', currentProductReviewId), {
+            method: 'POST',
+            body: formData,
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Đã phản hồi thành công');
+                    closeProductReplyModal();
+                    window.location.reload();
+                } else {
+                    alert(data.error || 'Không thể phản hồi');
+                }
+            })
+            .catch(err => {
+                alert('Lỗi hệ thống: ' + err);
+            });
+    }
+
+    function increaseQuantity() {
+        const input = document.getElementById('quantity');
+        const currentValue = parseInt(input.value) || 1;
+        const maxValue = parseInt(input.getAttribute('max')) || 10;
+        if (currentValue < maxValue) {
+            input.value = currentValue + 1;
+        }
+    }
+
+    function decreaseQuantity() {
+        const input = document.getElementById('quantity');
+        const currentValue = parseInt(input.value) || 1;
+        const minValue = parseInt(input.getAttribute('min')) || 1;
+        if (currentValue > minValue) {
+            input.value = currentValue - 1;
+        }
+    }
+
+    function addToCart(productId, defaultQuantity = null) {
+        const quantityElement = document.getElementById('quantity');
+        let quantity = 1;
+        if (defaultQuantity !== null) {
+            quantity = defaultQuantity;
+        } else if (quantityElement) {
+            quantity = parseInt(quantityElement.value) || 1;
+        }
+        
+        fetch('/api/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Đã thêm ' + quantity + ' sản phẩm vào giỏ hàng!');
+                updateCartCount(quantity);
+            } else {
+                alert('Có lỗi xảy ra. Vui lòng thử lại.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra. Vui lòng thử lại.');
+        });
+    }
+
+    function updateCartCount(quantity = 1) {
+        const cartCount = document.getElementById('cart-count');
+        if (cartCount) {
+            const current = parseInt(cartCount.textContent) || 0;
+            cartCount.textContent = current + quantity;
+        }
+        // Reset quantity input
+        const quantityInput = document.getElementById('quantity');
+        if (quantityInput) {
+            quantityInput.value = 1;
+        }
+    }
+
+</script>
+{% endblock %}

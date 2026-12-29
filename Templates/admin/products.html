@@ -1,0 +1,578 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Quản Lý Sản Phẩm{% endblock %}
+
+{% block content %}
+<style>
+    .action-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .edit-btn {
+        background-color: #374151;
+        color: #A8D59D;
+        margin-right: 4px;
+    }
+
+    .delete-btn {
+        background-color: #dc2626;
+        color: #fff;
+    }
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+    }
+
+    .modal-backdrop.show {
+        display: flex;
+    }
+
+    .modal-card {
+        width: min(520px, 92vw);
+        background: #111827;
+        border: 1px solid #374151;
+        border-radius: 10px;
+        padding: 1rem;
+    }
+
+    .modal-title {
+        color: #A8D59D;
+        margin-bottom: 1rem;
+    }
+
+    .modal-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .modal-field label {
+        color: #d1d5db;
+        font-size: 0.9rem;
+    }
+
+    .modal-field input,
+    .modal-field select {
+        padding: 10px;
+        background-color: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 6px;
+        color: #fff;
+    }
+
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .inventory-cell,
+    .expiry-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .stock-value {
+        color: #1f7a42;
+        font-weight: 700;
+    }
+
+    .stock-warning-icon {
+        color: #b45309;
+        font-size: 0.95rem;
+        line-height: 1;
+    }
+
+    .expiry-date {
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .muted-text {
+        color: #8a948a;
+        font-style: italic;
+    }
+
+    .warn-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .warn-badge.low-stock {
+        background: #fff3c9;
+        color: #8a5a00;
+        border: 1px solid #f3d37b;
+    }
+
+    .warn-badge.out-stock {
+        background: #ffe7e7;
+        color: #a12222;
+        border: 1px solid #f1b3b3;
+    }
+
+    .warn-badge.expiry-soon {
+        background: #fff5d6;
+        color: #9a6400;
+        border: 1px solid #f4daa0;
+    }
+
+    .warn-badge.expiry-expired {
+        background: #ffe5e5;
+        color: #9b1c1c;
+        border: 1px solid #efb3b3;
+    }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <button id="open-add-product-modal" type="button" class="admin-btn">Thêm Sản Phẩm</button>
+    
+    <!-- Batch Management Buttons -->
+    <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+        <form method="POST" action="{{ url_for('admin.clear_old_batches', store_id=selected_store_id) }}" style="display: inline;">
+            <button type="submit" class="admin-btn" style="background-color: #dc2626; padding: 10px 14px; font-size: 0.85rem; white-space: nowrap;" onclick="return confirm('Bạn chắc chắn muốn xóa sạch tất cả lô hàng cũ?');">
+                🗑️ Bỏ lô cũ
+            </button>
+        </form>
+
+        <form method="POST" action="{{ url_for('admin.import_all_batches', store_id=selected_store_id) }}" style="display: inline;">
+            <button type="submit" class="admin-btn" style="background-color: #16a34a; padding: 10px 14px; font-size: 0.85rem; white-space: nowrap;">
+                📦 Nhập 50 cái
+            </button>
+        </form>
+
+        <form method="POST" action="{{ url_for('admin.test_expiry_batches', store_id=selected_store_id) }}" style="display: inline;">
+            <button type="submit" class="admin-btn" style="background-color: #7c3aed; padding: 10px 14px; font-size: 0.85rem; white-space: nowrap;">
+                🧪 TEST
+            </button>
+        </form>
+    </div>
+</div>
+
+<div style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+    <input id="admin-product-search" type="text" placeholder="Tìm kiếm sản phẩm..." style="flex: 1; padding: 10px; background-color: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff;">
+    <select id="admin-product-category" style="padding: 10px; background-color: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff;">
+        <option value="all">Tất Cả</option>
+    </select>
+</div>
+
+<div class="admin-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Tên Sản Phẩm</th>
+                <th>Danh Mục</th>
+                <th>Giá</th>
+                <th>Tồn kho</th>
+                <th>Hạn sử dụng</th>
+                <th>Đánh Giá</th>
+                <th>Hành Động</th>
+            </tr>
+        </thead>
+        <tbody id="admin-products-tbody">
+            {% for product in products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>₫{{ "{:,}".format(product.price) }}</td>
+                <td>
+                    <div class="inventory-cell">
+                        <span class="stock-value">{{ product.display_in_stock if product.display_in_stock is defined else (product.in_stock or 0) }}</span>
+                        {% if product.stock_alert == 'low' %}
+                            <span class="stock-warning-icon" title="Sắp hết hàng" aria-label="Sắp hết hàng">&#9888;</span>
+                        {% endif %}
+                        {% if product.stock_alert == 'low' %}
+                            <span class="warn-badge low-stock">Sắp hết</span>
+                        {% elif product.stock_alert == 'out' %}
+                            <span class="warn-badge out-stock">Hết hàng</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="expiry-cell">
+                        {% if product.nearest_expiry_date %}
+                            <span class="expiry-date">{{ product.nearest_expiry_date.strftime('%d/%m/%Y') }}</span>
+                            {% if product.expiry_alert == 'soon' %}
+                                <span class="warn-badge expiry-soon">
+                                    {% if product.expiry_detail %}
+                                        {{ product.expiry_detail }} Sắp hết hạn
+                                    {% else %}
+                                        Sắp hết hạn
+                                    {% endif %}
+                                </span>
+                                {% if product.expiry_hours_left is not none %}
+                                    <span style="color: #b45309; font-size: 0.85rem; margin-left: 4px;">
+                                        ({{ product.expiry_hours_left }}h nữa)
+                                    </span>
+                                {% endif %}
+                            {% elif product.expiry_alert == 'expired' %}
+                                <span class="warn-badge expiry-expired">Đã hết hạn</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="muted-text">Chưa có lô tồn</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>⭐ {{ product.rating }}</td>
+                <td>
+                    <div class="action-group">
+                        <button
+                            type="button"
+                            class="action-btn import-btn open-import-modal"
+                            data-product-id="{{ product.id }}"
+                            data-product-name="{{ product.name }}"
+                            style="background-color: #7c8f7e; color: #fff;"
+                        >📦 Nhập</button>
+
+                        <button
+                            type="button"
+                            class="action-btn edit-btn edit-product-btn"
+                            data-id="{{ product.id }}"
+                            data-name="{{ product.name }}"
+                            data-category="{{ product.category }}"
+                            data-price="{{ product.price }}"
+                        >Sửa</button>
+
+                        <form method="POST" action="{{ url_for('admin.product_delete', product_id=product.id) }}" class="delete-product-form" style="display: inline;">
+                            <button type="submit" class="action-btn delete-btn">Xóa</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Import Stock Modal -->
+<div id="import-stock-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="import-stock-title">
+        <h3 id="import-stock-title" class="modal-title">Nhập hàng</h3>
+        <p style="color: #d1d5db; margin-bottom: 1rem; font-size: 0.9rem;" id="import-product-name"></p>
+
+        <form id="import-stock-form" method="POST" action="{{ url_for('admin.import_product_stock') }}">
+            <input type="hidden" id="import-product-id" name="product_id" value="">
+
+            <div class="modal-field">
+                <label for="import-quantity">Số lượng</label>
+                <input id="import-quantity" name="quantity" type="number" min="1" max="10000" value="20" required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="admin-btn" style="background-color: #6b7280;" onclick="document.getElementById('import-stock-modal').classList.remove('show')">Hủy</button>
+                <button type="submit" class="admin-btn" style="background-color: #7c8f7e;">Nhập Hàng</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="edit-product-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-product-title">
+        <h3 id="edit-product-title" class="modal-title">Cập nhật sản phẩm</h3>
+
+        <form id="edit-product-form" method="POST" action="">
+            <div class="modal-field">
+                <label for="edit-product-name">Tên sản phẩm</label>
+                <input id="edit-product-name" name="name" type="text" required>
+            </div>
+
+            <div class="modal-field">
+                <label for="edit-product-price">Giá</label>
+                <input id="edit-product-price" name="price" type="number" min="0" step="1000" required>
+            </div>
+
+            <div class="modal-field">
+                <label for="edit-product-category">Danh mục</label>
+                <select id="edit-product-category" name="category" required>
+                    <option value="">Chọn danh mục</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="close-edit-modal" class="action-btn" style="background: #374151; color: #fff;">Hủy</button>
+                <button type="submit" class="action-btn" style="background: #A8D59D; color: #fff;">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="add-product-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-product-title">
+        <h3 id="add-product-title" class="modal-title">Thêm sản phẩm mới</h3>
+
+        <form id="add-product-form" method="POST" action="{{ url_for('admin.product_create') }}" enctype="multipart/form-data">
+            <div class="modal-field">
+                <label for="add-product-name">Tên sản phẩm</label>
+                <input id="add-product-name" name="name" type="text" required>
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-price">Giá</label>
+                <input id="add-product-price" name="price" type="number" min="0" step="1000" required>
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-category">Danh mục</label>
+                <select id="add-product-category" name="category" required>
+                    <option value="">Chọn danh mục</option>
+                </select>
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-stock">Tồn kho</label>
+                <input id="add-product-stock" name="in_stock" type="number" min="0" step="1" value="0" required>
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-cost-price">Giá vốn (theo lô ban đầu)</label>
+                <input id="add-product-cost-price" name="cost_price" type="number" min="0" step="1000" value="0" required>
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-expiry-date">Hạn sử dụng lô ban đầu</label>
+                <input id="add-product-expiry-date" name="expiry_date" type="date">
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-description">Mô tả</label>
+                <input id="add-product-description" name="description" type="text" placeholder="Mô tả ngắn (tùy chọn)">
+            </div>
+
+            <div class="modal-field">
+                <label for="add-product-image">Ảnh sản phẩm</label>
+                <input id="add-product-image" name="image" type="file" accept="image/*" required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="close-add-modal" class="action-btn" style="background: #374151; color: #fff;">Hủy</button>
+                <button type="submit" class="action-btn" style="background: #A8D59D; color: #fff;">Thêm sản phẩm</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('admin-product-search');
+    const categorySelect = document.getElementById('admin-product-category');
+    const tableBody = document.getElementById('admin-products-tbody');
+    const openAddModalBtn = document.getElementById('open-add-product-modal');
+    const editButtons = document.querySelectorAll('.edit-product-btn');
+    const deleteForms = document.querySelectorAll('.delete-product-form');
+    const addModal = document.getElementById('add-product-modal');
+    const addForm = document.getElementById('add-product-form');
+    const closeAddModalBtn = document.getElementById('close-add-modal');
+    const addNameInput = document.getElementById('add-product-name');
+    const addStockInput = document.getElementById('add-product-stock');
+    const addExpiryInput = document.getElementById('add-product-expiry-date');
+    const addCategorySelect = document.getElementById('add-product-category');
+    const editModal = document.getElementById('edit-product-modal');
+    const editForm = document.getElementById('edit-product-form');
+    const closeEditModalBtn = document.getElementById('close-edit-modal');
+    const editNameInput = document.getElementById('edit-product-name');
+    const editPriceInput = document.getElementById('edit-product-price');
+    const editCategorySelect = document.getElementById('edit-product-category');
+
+    if (!searchInput || !categorySelect || !tableBody || !openAddModalBtn || !addModal || !addForm || !closeAddModalBtn || !addNameInput || !addCategorySelect || !addStockInput || !addExpiryInput || !editModal || !editForm || !closeEditModalBtn || !editNameInput || !editPriceInput || !editCategorySelect) {
+        return;
+    }
+
+    const rows = Array.from(tableBody.querySelectorAll('tr'));
+
+    function normalizeText(value) {
+        return (value || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    const categories = new Set();
+    rows.forEach(function (row) {
+        const categoryText = row.children[1] ? row.children[1].textContent : '';
+        const normalizedCategory = normalizeText(categoryText);
+        if (normalizedCategory) {
+            categories.add(categoryText.trim());
+        }
+    });
+
+    Array.from(categories).sort().forEach(function (category) {
+        const option = document.createElement('option');
+        option.value = normalizeText(category);
+        option.textContent = category;
+        categorySelect.appendChild(option);
+
+        const editOption = document.createElement('option');
+        editOption.value = category;
+        editOption.textContent = category;
+        editCategorySelect.appendChild(editOption);
+
+        const addOption = document.createElement('option');
+        addOption.value = category;
+        addOption.textContent = category;
+        addCategorySelect.appendChild(addOption);
+    });
+
+    function openAddModal() {
+        addModal.classList.add('show');
+        addModal.setAttribute('aria-hidden', 'false');
+        addNameInput.focus();
+    }
+
+    function closeAddModal() {
+        addModal.classList.remove('show');
+        addModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function openEditModal(product) {
+        editForm.action = '/admin/products/' + product.id + '/update';
+        editNameInput.value = product.name;
+        editPriceInput.value = product.price;
+
+        const categoryExists = Array.from(editCategorySelect.options).some(function (option) {
+            return option.value === product.category;
+        });
+        if (!categoryExists && product.category) {
+            const dynamicOption = document.createElement('option');
+            dynamicOption.value = product.category;
+            dynamicOption.textContent = product.category;
+            editCategorySelect.appendChild(dynamicOption);
+        }
+        editCategorySelect.value = product.category || '';
+
+        editModal.classList.add('show');
+        editModal.setAttribute('aria-hidden', 'false');
+        editNameInput.focus();
+    }
+
+    function closeEditModal() {
+        editModal.classList.remove('show');
+        editModal.setAttribute('aria-hidden', 'true');
+    }
+
+    openAddModalBtn.addEventListener('click', openAddModal);
+
+    closeAddModalBtn.addEventListener('click', closeAddModal);
+
+    addModal.addEventListener('click', function (event) {
+        if (event.target === addModal) {
+            closeAddModal();
+        }
+    });
+
+    addForm.addEventListener('submit', function (event) {
+        const stockValue = parseInt(addStockInput.value || '0', 10);
+        const expiryValue = (addExpiryInput.value || '').trim();
+
+        if (stockValue > 0 && !expiryValue) {
+            event.preventDefault();
+            window.alert('Vui lòng nhập hạn sử dụng cho lô ban đầu khi tồn kho lớn hơn 0.');
+        }
+    });
+
+    editButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            openEditModal({
+                id: button.dataset.id,
+                name: button.dataset.name || '',
+                category: button.dataset.category || '',
+                price: button.dataset.price || '0',
+            });
+        });
+    });
+
+    closeEditModalBtn.addEventListener('click', closeEditModal);
+
+    editModal.addEventListener('click', function (event) {
+        if (event.target === editModal) {
+            closeEditModal();
+        }
+    });
+
+    deleteForms.forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            const row = form.closest('tr');
+            const productName = row && row.children[0] ? row.children[0].textContent.trim() : 'sản phẩm này';
+            const confirmed = window.confirm('Bạn có chắc muốn xóa "' + productName + '"? Hành động này không thể hoàn tác.');
+            if (!confirmed) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    // Import stock modal handling
+    const importModal = document.getElementById('import-stock-modal');
+    const importForm = document.getElementById('import-stock-form');
+    const importButtons = document.querySelectorAll('.open-import-modal');
+    const importProductId = document.getElementById('import-product-id');
+    const importProductName = document.getElementById('import-product-name');
+    const importQuantity = document.getElementById('import-quantity');
+
+    if (importModal && importForm && importProductId) {
+        importButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                importProductId.value = button.dataset.productId;
+                importProductName.textContent = 'Sản phẩm: ' + button.dataset.productName;
+                importQuantity.value = '20';
+                importModal.classList.add('show');
+                importModal.setAttribute('aria-hidden', 'false');
+                importQuantity.focus();
+            });
+        });
+
+        importModal.addEventListener('click', function (event) {
+            if (event.target === importModal) {
+                importModal.classList.remove('show');
+                importModal.setAttribute('aria-hidden', 'true');
+            }
+        });
+    }
+
+    function applyFilters() {
+        const keyword = normalizeText(searchInput.value);
+        const selectedCategory = categorySelect.value;
+
+        rows.forEach(function (row) {
+            const nameText = row.children[0] ? row.children[0].textContent : '';
+            const categoryText = row.children[1] ? row.children[1].textContent : '';
+            const haystack = normalizeText(nameText + ' ' + categoryText);
+            const rowCategory = normalizeText(categoryText);
+
+            const matchesCategory = selectedCategory === 'all' || rowCategory === selectedCategory;
+            const matchesKeyword = !keyword || haystack.includes(keyword);
+
+            row.style.display = (matchesCategory && matchesKeyword) ? '' : 'none';
+        });
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    categorySelect.addEventListener('change', applyFilters);
+    applyFilters();
+});
+</script>
+{% endblock %}
